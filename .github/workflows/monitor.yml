@@ -1,0 +1,32 @@
+# Daily update of the locked monitor page. Only encrypted files are committed, on the branch monitor-data.
+# Logs of a public repository are public, so the output of update.py is not printed.
+name: Update monitor
+on:
+  schedule: [{cron: "30 22 * * 1-5"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: monitor
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env: {MONITOR_PASSWORD: "${{ secrets.MONITOR_PASSWORD }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: monitor-data, path: box}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q cryptography
+      - name: Update
+        run: |
+          mkdir "$RUNNER_TEMP/w" && cp monitor/*.py "$RUNNER_TEMP/w/"
+          python monitor/lock.py dec box/source.json "$RUNNER_TEMP/w"
+          (cd "$RUNNER_TEMP/w" && python update.py > /dev/null 2>&1) || { echo "update.py failed; run it locally to see why"; exit 1; }
+          python monitor/lock.py enc box/source.json "$RUNNER_TEMP"/w/{approved,config,data}.json
+          python monitor/lock.py enc box/data.json "$RUNNER_TEMP/w/data.json"
+      - name: Save
+        working-directory: box
+        run: |
+          git config user.name monitor-bot
+          git config user.email monitor-bot@users.noreply.github.com
+          git add -A && git commit -q --amend --reset-author -m "Monitor data (encrypted)" && git push -q --force origin HEAD:monitor-data
