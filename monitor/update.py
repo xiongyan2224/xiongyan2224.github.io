@@ -50,7 +50,8 @@ for s in A['stories']:
     val = value(s['inputs'], up('growth'), up('margins'))
     assert abs(val - s['workbook_value']) < max(.5, .002 * abs(val)), f"{s['name']}: code {val:.2f}, workbook {s['workbook_value']:.2f}"
     m = solve(lambda z: value(dict(s['inputs'], m=z), up('growth'), up('margins')), P, .001, .99) if P else None
-    out.append(dict(name=s['name'], words=s['words'], value=round(val, 2), target_margin=s['inputs']['m'], implied_margin=m))
+    out.append(dict(name=s['name'], words=s['words'], value=round(val, 2), target_margin=s['inputs']['m'], implied_margin=m,
+                    inputs=s['inputs'], growth=s['growth'], margins=s['margins']))
 data = dict({k: A[k] for k in ('company', 'ticker', 'cik', 'layer', 'filings_read_to', 'peers', 'log')}, checked=now.strftime('%Y-%m-%d %H:%M UTC'),
             errors=errors, prices=prices, stories=out, quarters=qs, filings=filings, waiting=[x for x in filings if x['date'] > A['filings_read_to']])
 json.dump(data, open('data.json', 'w'), indent=1)

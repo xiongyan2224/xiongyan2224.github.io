@@ -25,8 +25,11 @@ h2+p{color:var(--muted);font-size:.94rem;margin:4px 0 14px}svg{width:100%;height
 a{color:inherit;text-underline-offset:3px}a:hover{color:var(--accent)}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 ul{list-style:none;margin:0;padding:0}li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:.94rem}
 .empty{padding:12px 14px;background:var(--soft);border-radius:4px;font-size:.94rem;margin-bottom:12px}.empty.w{background:#f6e3dc;color:#7f321e}
-footer{margin-top:24px;color:var(--muted);font-size:.86rem;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}button{font:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer}
-@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.price{text-align:left}section{padding:18px 16px}}
+footer{margin-top:24px;color:var(--muted);font-size:.86rem;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}button:disabled{opacity:.45;cursor:default}button{font:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer}
+#try .cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px 48px}.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.pick button{padding:9px 16px;border:1px solid var(--muted);border-radius:4px;text-decoration:none;min-height:44px}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.knob{margin-bottom:16px}.knob label{display:flex;justify-content:space-between;gap:12px}.knob output{font-weight:600}.knob input{width:100%;height:32px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}.knob small{display:block;color:var(--muted);font-size:.86rem}.knob input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#mine big{display:block;font:400 3.2rem/1.1 Newsreader,serif;margin:2px 0 8px}#mine p+p{margin-top:8px}#reset{margin-top:16px;min-height:44px}
+@media(max-width:800px){#try .cols{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.price{text-align:left}section{padding:18px 16px}}
 #gate{max-width:420px;margin:18vh auto 0}#gate h1{font-size:2.2rem}#gate form{display:flex;gap:10px;margin-top:22px}#gate input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--muted);border-radius:4px;background:var(--card);color:var(--ink)}#gate input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#gate button{background:var(--ink);color:var(--card);padding:10px 18px;border-radius:4px;text-decoration:none}#msg{margin-top:12px;color:var(--accent);min-height:1.5em}[hidden]{display:none!important}
 </style>
 </head>
@@ -36,6 +39,8 @@ footer{margin-top:24px;color:var(--muted);font-size:.86rem;display:flex;flex-wra
 <main class="grid" id="main">
 <section><h2>Price and two stories</h2><p>Daily close, one year. Lines: value per share in each story today.</p><div id="chart"></div></section>
 <section><h2>What the price needs</h2><p>Value per share, and the long-run operating margin that gives today's price.</p><div id="stories"></div></section>
+<section class="full" id="try" hidden><h2>Try your own assumptions</h2><p>Start from a story, then move one assumption. Only you see the result; the stories and the change log stay as they are.</p>
+<div class="cols"><div><div class="pick" id="pick" role="group" aria-label="Start from"></div><div id="knobs"></div></div><div><div id="mine" aria-live="polite"></div><button id="reset">Reset to the story</button></div></div></section>
 <section><h2>Waiting for a person</h2><p id="readto"></p><div id="waiting"></div><ul id="filings"></ul></section>
 <section><h2>Revenue and operating margin</h2><p>By fiscal quarter, $ billion. The label under each bar is the margin.</p><div id="quarters"></div></section>
 <section class="full"><h2>Change log</h2><p>Each row changed an assumption, or still needs a decision.</p><div class="scroll"><table><thead id="lh"></thead><tbody id="log"></tbody></table></div></section>
@@ -48,15 +53,42 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const day=s=>new Date(s+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const mon=s=>new Date(s+'T00:00Z').toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
 const col=['var(--s1)','var(--s2)'];
+// The valuation, the same as model.py and the workbook
+function value(x,growth={},margins={}){
+ const r1=x.rf+x.beta*x.mrp,rT=x.rf+x.betaT*x.mrp,fade=(a,b,t)=>t<=5?a:t<=10?a+(b-a)/5*(t-5):b;
+ const G=t=>growth[t]??fade(x.g,x.gT,t),M=t=>margins[t]??(t>=x.conv?x.m:x.m0-(x.m0-x.m)*t/x.conv),T=t=>fade(x.tax,x.taxT,t);
+ const rev=[x.rev0];for(let t=1;t<12;t++)rev.push(rev[t-1]*(1+G(t)));let df=1,pv=0;
+ for(let t=1;t<11;t++){df/=1+fade(r1,rT,t);pv+=df*(rev[t]*M(t)*(1-T(t))-Math.max(0,rev[t+1]-rev[t])/x.s2c)}
+ return(pv+df*rev[11]*M(11)*(1-T(11))*(1-x.gT/rT)/(rT-x.gT)+x.net_cash)/x.shares}
+function solve(f,y,lo,hi){const up=f(hi)>f(lo);if(y<Math.min(f(lo),f(hi))||y>Math.max(f(lo),f(hi)))return null;for(let i=0;i<60;i++){const z=(lo+hi)/2;if((f(z)<y)==up)lo=z;else hi=z}return(lo+hi)/2}
+// Year 1 stays at the news. If the update also set years 2 to 5 to reach the story's year-5 revenue, set them again for the new growth.
+function path(s,g){const u={...s.growth},x=s.inputs,rest=q=>((1+q)**5/(1+u[1]))**.25-1;
+ if([1,2,3,4,5].every(t=>u[t]!=null)&&[2,3,4,5].every(t=>Math.abs(u[t]-rest(x.g))<1e-6)){const z=rest(g);for(const t of [2,3,4,5])u[t]=z}return u}
+let yours=null;
+function tryOut(d,redraw){
+ if(!d.stories.every(s=>s.inputs)||!d.prices.length)return;$('try').hidden=false;const P=d.prices.at(-1)[1];let k=0,z;
+ const base=()=>{const x=d.stories[k].inputs;return{g:x.g,m:x.m,r:x.rf+x.beta*x.mrp}},one=x=>(x*100).toFixed(1).replace('-','\u2212')+'%';
+ const K=[['g','Revenue growth, years 1 to 5',-.1,.4,()=>{const s=d.stories[k],f=Object.keys(s.growth);if(!f.length)return'';if(f.length==5&&path(s,.123)[5]!==s.growth[5])return`This is the five-year average: year 1 stays at ${pc(s.growth[1])}, from the news, and years 2 to 5 adjust.`;return f.length<5?`Year${f.length>1?'s':''} ${f.join(' and ')} stay${f.length>1?'':'s'} as set by the news, so this moves the years after.`:'Years 1 to 5 stay as set by the news, so this moves the years after.'}],['m','Long-run operating margin',.05,.85,()=>''],['r','Cost of capital, years 1 to 5',.08,.22,()=>'']];
+ $('pick').innerHTML=d.stories.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button>`).join('');
+ $('knobs').innerHTML=K.map(([id,n,lo,hi])=>`<div class="knob"><label for="k_${id}"><span>${n}</span><output id="o_${id}" for="k_${id}"></output></label><input type="range" id="k_${id}" min="${lo}" max="${hi}" step="0.001"><small id="n_${id}"></small></div>`).join('');
+ const show=()=>{const s=d.stories[k],b=base(),x={...s.inputs,g:z.g,m:z.m,beta:(z.r-s.inputs.rf)/s.inputs.mrp},u=path(s,z.g),v=value(x,u,s.margins),need=solve(m=>value({...x,m},u,s.margins),P,.001,.99),moved=K.some(([i])=>z[i]!==b[i]),gap=v/P-1;
+  for(const [i,,,,note] of K){$('o_'+i).textContent=one(z[i]);$('k_'+i).setAttribute('aria-valuetext',one(z[i]));$('n_'+i).textContent=[`Story: ${one(b[i])}.`,note()].join(' ')}
+  [...$('pick').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==k));
+  $('mine').innerHTML=`<p>Value per share</p><big>${usd(v).replace('$-','\u2212$')}</big><p>${Math.abs(gap)<.005?'The same as':`${Math.round(Math.abs(gap)*100)}% ${gap<0?'below':'above'}`} the price of ${usd(P)}. The story gives ${usd(s.value)}.</p><p>${need==null?'With this growth and cost of capital, no margin gives the price.':`With this growth and cost of capital, the price needs a margin of <strong>${pc(need)}</strong>.`}</p>`;
+  $('reset').disabled=!moved;yours=moved?v:null;redraw()};
+ const start=()=>{z=base();for(const [i,,lo,hi] of K){const e=$('k_'+i);e.min=Math.min(lo,z[i]);e.max=Math.max(hi,z[i]);e.value=z[i]}show()};
+ $('pick').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.i;start()}};$('reset').onclick=start;for(const [i] of K)$('k_'+i).oninput=e=>{z[i]=+e.target.value;show()};start()}
 function priceChart(d){
- const w=Math.max(320,$('chart').clientWidth),h=w<500?280:330,l=48,r=w<500?84:120,t=14,b=28,p=d.prices,v=d.stories.map(s=>s.value);
+ const w=Math.max(320,$('chart').clientWidth),h=w<500?280:330,l=48,r=w<500?84:120,t=14,b=28,p=d.prices,v=d.stories.map(s=>s.value).concat(yours??[]);
  const hi=Math.ceil(Math.max(...p.map(x=>x[1]),...v)*1.05/200)*200,X=i=>l+i*(w-l-r)/(p.length-1),Y=y=>t+(h-t-b)*(1-y/hi);let s='';
- for(let g=0;g<=hi;g+=hi>800?400:200)s+=`<line x1="${l}" x2="${w-r}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text class="m" x="${l-8}" y="${Y(g)+4}" text-anchor="end">${usd(g)}</text>`;
+ for(let g=0;g<=hi;g+=hi>2400?1000:hi>800?400:200)s+=`<line x1="${l}" x2="${w-r}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text class="m" x="${l-8}" y="${Y(g)+4}" text-anchor="end">${usd(g)}</text>`;
  for(const k of [0,.33,.66,1]){const i=Math.round(k*(p.length-1));s+=`<text class="m" x="${X(i)}" y="${h-6}" text-anchor="middle">${mon(p[i][0])}</text>`}
- const lab=d.stories.map((q,i)=>({y:Y(q.value),n:q.name.replace(' story',''),v:q.value,c:col[i]})).concat({y:Y(p.at(-1)[1]),n:'Price',v:p.at(-1)[1],c:'var(--accent)'}).sort((a,b)=>a.y-b.y);
+ const lab=d.stories.map((q,i)=>({y:Y(q.value),n:q.name.replace(' story',''),v:q.value,c:col[i]})).concat({y:Y(p.at(-1)[1]),n:'Price',v:p.at(-1)[1],c:'var(--accent)'}).concat(yours==null?[]:{y:Y(yours),n:'Yours',v:yours,c:'var(--ink)'}).sort((a,b)=>a.y-b.y);
  d.stories.forEach((q,i)=>s+=`<line x1="${l}" x2="${w-r}" y1="${Y(q.value)}" y2="${Y(q.value)}" stroke="${col[i]}" stroke-width="2" stroke-dasharray="6 4"/>`);
  s+=`<path fill="none" stroke="var(--accent)" stroke-width="2" d="M${p.map((x,i)=>X(i).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('L')}"/><circle cx="${X(p.length-1)}" cy="${Y(p.at(-1)[1])}" r="4" fill="var(--accent)"/>`;
- let last=-99;for(const q of lab){const y=Math.max(q.y,last+34);last=y;s+=`<text x="${w-r+10}" y="${y-2}" style="fill:${q.c}">${esc(q.n)}</text><text x="${w-r+10}" y="${y+14}" style="fill:${q.c};font-weight:600">${usd(q.v)}</text>`}
+ if(yours!=null)s+=`<line x1="${l}" x2="${w-r}" y1="${Y(yours)}" y2="${Y(yours)}" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="2 4"/>`;
+ let last=-99;for(const q of lab)last=q.at=Math.max(q.y,last+34);last=h-b-14;for(const q of lab.slice().reverse()){q.at=Math.min(q.at,last);last=q.at-34}
+ for(const q of lab){const y=q.at;s+=`<text x="${w-r+10}" y="${y-2}" style="fill:${q.c}">${esc(q.n)}</text><text x="${w-r+10}" y="${y+14}" style="fill:${q.c};font-weight:600">${usd(q.v)}</text>`}
  $('chart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily closing price with the value per share in each story">${s}</svg>`}
 function quarterChart(d){const q=d.quarters;if(!q.length){$('quarters').innerHTML='<p class="empty">No quarterly data from the SEC for this company.</p>';return}
  const w=Math.max(280,$('quarters').clientWidth),h=230,b=54,m=Math.max(...q.map(x=>x[1])),k=w/q.length;
@@ -79,7 +111,7 @@ function show(d){
  const ch=a=>a&&a[0]!=null&&a[1]!=null?`${usd(a[0])} to ${usd(a[1])}`:'not changed';
  $('log').innerHTML=d.log.slice().reverse().map(r=>`<tr><td style="white-space:nowrap">${day(r.date)}</td><td><span class="tag ${r.cls.includes('?')?'wait':''}">${esc(r.cls)}</span></td><td>${esc(r.driver)}</td><td>${r.old?`${esc(r.old)} to ${esc(r.new)}`:esc(r.quote)}</td><td>${r.url?`<a href="${esc(r.url)}">${esc(r.document)}</a>`:esc(r.document)}</td><td class="n">${ch(r.s1)}</td><td class="n">${ch(r.s2)}</td><td class="n">${esc(r.approved)||'draft'}</td></tr>`).join('');
  $('checked').textContent=`Last checked ${d.checked}.`+(d.errors.length?' Some sources did not answer; older data is shown.':'');
- const draw=()=>{priceChart(d);quarterChart(d)};draw();let T;addEventListener('resize',()=>{clearTimeout(T);T=setTimeout(draw,150)});
+ const draw=()=>{priceChart(d);quarterChart(d)};draw();tryOut(d,()=>priceChart(d));let T;addEventListener('resize',()=>{clearTimeout(T);T=setTimeout(draw,150)});
  $('csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['date,close\n'+p.map(x=>x.join(',')).join('\n')],{type:'text/csv'}));a.download=d.ticker+'_prices.csv';a.click()}
 }
 </script></body></html>
