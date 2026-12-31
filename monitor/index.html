@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="One company, two stories, and what the market price needs. Updated from filings and prices.">
+<meta name="description" content="One company, its stories, and what the market price needs. Updated from filings and prices.">
 <title>Company monitor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#17324d;--muted:#566676;--paper:#f7f4ed;--card:#fffdf8;--line:#d9d6ce;--accent:#a8472d;--s1:#23705e;--s2:#5b7fa6;--soft:#e9eff2}
+:root{--ink:#17324d;--muted:#566676;--paper:#f7f4ed;--card:#fffdf8;--line:#d9d6ce;--accent:#a8472d;--s1:#23705e;--s2:#5b7fa6;--s3:#946312;--s4:#7a5590;--s5:#5f6b2a;--s6:#6b5d52;--soft:#e9eff2}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:1120px;margin:auto;padding:0 clamp(16px,4vw,40px) 48px}
 header{padding:36px 0 22px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:flex-end}
@@ -20,10 +20,10 @@ p{margin:0}.sub{color:var(--muted);font-size:.94rem;margin-top:8px}.price{text-a
 section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;min-width:0}.full{grid-column:1/-1}
 h2+p{color:var(--muted);font-size:.94rem;margin:4px 0 14px}svg{width:100%;height:auto;display:block;overflow:visible}svg text{font:500 13px "DM Sans",sans-serif;fill:var(--ink)}svg .m{fill:var(--muted);font-weight:400}
 .story{padding:14px 0;border-top:1px solid var(--line)}.story:first-of-type{border-top:0;padding-top:0}.story div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.story b{font-weight:600}.story big{font:400 1.75rem/1.1 Newsreader,serif}.story p{color:var(--muted);font-size:.92rem;margin-top:4px}.story p+p{color:var(--ink);margin-top:8px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:860px;font-size:.92rem}th{text-align:left;font-weight:600;color:var(--muted);font-size:.84rem}th,td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:.92rem}th{text-align:left;font-weight:600;color:var(--muted);font-size:.84rem}th,td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
 .tag{display:inline-block;padding:1px 9px;border-radius:20px;background:var(--soft);font-size:.84rem;font-weight:500;white-space:nowrap}.wait{background:#f6e3dc;color:#7f321e}
 a{color:inherit;text-underline-offset:3px}a:hover{color:var(--accent)}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-ul{list-style:none;margin:0;padding:0}li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:.94rem}
+ul{list-style:none;margin:0;padding:0}.list small{display:block;color:var(--muted);font-size:.86rem}.list time{color:var(--muted);white-space:nowrap;font-size:.88rem}h3{font-size:1rem;font-weight:600;margin:20px 0 4px}li>span:first-child{min-width:0}li>time,li>.tag{flex:none}li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:.94rem}
 .empty{padding:12px 14px;background:var(--soft);border-radius:4px;font-size:.94rem;margin-bottom:12px}.empty.w{background:#f6e3dc;color:#7f321e}
 footer{margin-top:24px;color:var(--muted);font-size:.86rem;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}button:disabled{opacity:.45;cursor:default}button{font:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer}
 #try .cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px 48px}.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.pick button{padding:9px 16px;border:1px solid var(--muted);border-radius:4px;text-decoration:none;min-height:44px}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
@@ -37,22 +37,24 @@ footer{margin-top:24px;color:var(--muted);font-size:.86rem;display:flex;flex-wra
 <div class="wrap" id="page" hidden>
 <header><div><h1 id="name">Loading</h1><p class="sub" id="layer"></p></div><div class="price"><b id="px"></b><span id="pxd"></span></div></header>
 <main class="grid" id="main">
-<section><h2>Price and two stories</h2><p>Daily close, one year. Lines: value per share in each story today.</p><div id="chart"></div></section>
+<section><h2>Price and value per share</h2><p>Daily close, one year. Dashed lines: value per share in each story today.</p><div id="chart"></div></section>
 <section><h2>What the price needs</h2><p>Value per share, and the long-run operating margin that gives today's price.</p><div id="stories"></div></section>
 <section class="full" id="try" hidden><h2>Try your own assumptions</h2><p>Start from a story, then move one assumption. Only you see the result; the stories and the change log stay as they are.</p>
 <div class="cols"><div><div class="pick" id="pick" role="group" aria-label="Start from"></div><div id="knobs"></div></div><div><div id="mine" aria-live="polite"></div><button id="reset">Reset to the story</button></div></div></section>
+<section><h2>Latest news</h2><p>Titles and links only. News never changes a value by itself.</p><ul class="list" id="news"></ul></section>
+<section id="also" hidden><h2>Also watch</h2><p>Other companies and data behind the assumptions.</p><ul class="list" id="watch"></ul><h3 id="handh" hidden>Check by hand</h3><ul class="list" id="links"></ul></section>
 <section><h2>Waiting for a person</h2><p id="readto"></p><div id="waiting"></div><ul id="filings"></ul></section>
 <section><h2>Revenue and operating margin</h2><p>By fiscal quarter, $ billion. The label under each bar is the margin.</p><div id="quarters"></div></section>
 <section class="full"><h2>Change log</h2><p>Each row changed an assumption, or still needs a decision.</p><div class="scroll"><table><thead id="lh"></thead><tbody id="log"></tbody></table></div></section>
 </main>
-<footer><span id="checked"></span><button id="csv">Download prices (CSV)</button><span>Sources: SEC EDGAR; Yahoo Finance daily closes. For teaching. Not investment advice.</span></footer>
+<footer><span id="checked"></span><button id="csv">Download prices (CSV)</button><span>Sources: SEC EDGAR; Yahoo Finance daily closes; company press releases. For teaching. Not investment advice.</span></footer>
 </div>
 <script>
-const $=i=>document.getElementById(i),usd=(x,d=0)=>'$'+x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),pc=x=>Math.round(x*100)+'%';
+const $=i=>document.getElementById(i),usd=(x,d=Math.abs(x)<100?2:0)=>'$'+x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),pc=x=>Math.round(x*100)+'%';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=s=>new Date(s+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const mon=s=>new Date(s+'T00:00Z').toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
-const col=['var(--s1)','var(--s2)'];
+const col=i=>`var(--s${i%6+1})`;
 // The valuation, the same as model.py and the workbook
 function value(x,growth={},margins={}){
  const r1=x.rf+x.beta*x.mrp,rT=x.rf+x.betaT*x.mrp,fade=(a,b,t)=>t<=5?a:t<=10?a+(b-a)/5*(t-5):b;
@@ -78,13 +80,19 @@ function tryOut(d,redraw){
   $('reset').disabled=!moved;yours=moved?v:null;redraw()};
  const start=()=>{z=base();for(const [i,,lo,hi] of K){const e=$('k_'+i);e.min=Math.min(lo,z[i]);e.max=Math.max(hi,z[i]);e.value=z[i]}show()};
  $('pick').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.i;start()}};$('reset').onclick=start;for(const [i] of K)$('k_'+i).oninput=e=>{z[i]=+e.target.value;show()};start()}
+const safe=url=>String(url).startsWith('https://')?esc(url):'#',out=(url,t)=>`<a href="${safe(url)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+function showNews(d){const n=d.news||[],w=d.watch||[],l=d.links||[];
+ $('news').innerHTML=n.length?n.slice(0,6).map(x=>`<li><span>${out(x.url,x.title)}<small>${esc(x.source)}</small></span><time datetime="${esc(x.date)}">${day(x.date)}</time></li>`).join(''):'<li>No news source has answered yet.</li>';
+ $('also').hidden=!(w.length||l.length);$('handh').hidden=!l.length;if($('also').hidden)$('news').parentElement.classList.add('full');
+ $('watch').innerHTML=w.map(x=>`<li><span>${out(x.url,x.name+(x.form=='6-K'?' filing':' results'))}<small>${esc(x.form)}, ${day(x.date)}</small></span>${x.new?'<span><span class="tag wait">to read</span></span>':''}</li>`).join('');
+ $('links').innerHTML=l.map(x=>`<li><span>${out(x.url,x.name)}<small>${esc(x.what)}</small></span></li>`).join('')}
 function priceChart(d){
  const w=Math.max(320,$('chart').clientWidth),h=w<500?280:330,l=48,r=w<500?84:120,t=14,b=28,p=d.prices,v=d.stories.map(s=>s.value).concat(yours??[]);
- const hi=Math.ceil(Math.max(...p.map(x=>x[1]),...v)*1.05/200)*200,X=i=>l+i*(w-l-r)/(p.length-1),Y=y=>t+(h-t-b)*(1-y/hi);let s='';
- for(let g=0;g<=hi;g+=hi>2400?1000:hi>800?400:200)s+=`<line x1="${l}" x2="${w-r}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text class="m" x="${l-8}" y="${Y(g)+4}" text-anchor="end">${usd(g)}</text>`;
+ const most=Math.max(...p.map(x=>x[1]),...v)*1.05,e=10**Math.floor(Math.log10(most/3)),step=[1,2,5,10].map(k=>k*e).find(k=>most/k<=6),hi=Math.ceil(most/step)*step,X=i=>l+i*(w-l-r)/(p.length-1),Y=y=>t+(h-t-b)*(1-y/hi);let s='';
+ for(let g=0;g<=hi*1.001;g+=step)s+=`<line x1="${l}" x2="${w-r}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text class="m" x="${l-8}" y="${Y(g)+4}" text-anchor="end">${usd(g,step<1?2:0)}</text>`;
  for(const k of [0,.33,.66,1]){const i=Math.round(k*(p.length-1));s+=`<text class="m" x="${X(i)}" y="${h-6}" text-anchor="middle">${mon(p[i][0])}</text>`}
- const lab=d.stories.map((q,i)=>({y:Y(q.value),n:q.name.replace(' story',''),v:q.value,c:col[i]})).concat({y:Y(p.at(-1)[1]),n:'Price',v:p.at(-1)[1],c:'var(--accent)'}).concat(yours==null?[]:{y:Y(yours),n:'Yours',v:yours,c:'var(--ink)'}).sort((a,b)=>a.y-b.y);
- d.stories.forEach((q,i)=>s+=`<line x1="${l}" x2="${w-r}" y1="${Y(q.value)}" y2="${Y(q.value)}" stroke="${col[i]}" stroke-width="2" stroke-dasharray="6 4"/>`);
+ const lab=d.stories.map((q,i)=>({y:Y(q.value),n:q.name.replace(' story',''),v:q.value,c:col(i)})).concat({y:Y(p.at(-1)[1]),n:'Price',v:p.at(-1)[1],c:'var(--accent)'}).concat(yours==null?[]:{y:Y(yours),n:'Yours',v:yours,c:'var(--ink)'}).sort((a,b)=>a.y-b.y);
+ d.stories.forEach((q,i)=>s+=`<line x1="${l}" x2="${w-r}" y1="${Y(q.value)}" y2="${Y(q.value)}" stroke="${col(i)}" stroke-width="2" stroke-dasharray="6 4"/>`);
  s+=`<path fill="none" stroke="var(--accent)" stroke-width="2" d="M${p.map((x,i)=>X(i).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('L')}"/><circle cx="${X(p.length-1)}" cy="${Y(p.at(-1)[1])}" r="4" fill="var(--accent)"/>`;
  if(yours!=null)s+=`<line x1="${l}" x2="${w-r}" y1="${Y(yours)}" y2="${Y(yours)}" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="2 4"/>`;
  let last=-99;for(const q of lab)last=q.at=Math.max(q.y,last+34);last=h-b-14;for(const q of lab.slice().reverse()){q.at=Math.min(q.at,last);last=q.at-34}
@@ -103,13 +111,14 @@ $('pf').onsubmit=e=>{e.preventDefault();go($('pw').value.trim())};if(sessionStor
 function show(d){
  document.title=d.company+' monitor';$('name').textContent=d.company;$('layer').textContent=`${d.ticker}. ${d.layer}.`;
  const p=d.prices,n=p.at(-1),o=p.at(-2),c=n[1]/o[1]-1;$('px').textContent=usd(n[1],2);$('pxd').textContent=`Close ${day(n[0])}, ${c<0?'down':'up'} ${Math.abs(c*100).toFixed(1)}%`;
- $('stories').innerHTML=d.stories.map((s,i)=>`<div class="story"><div><b style="color:${col[i]}">${esc(s.name)}</b><big>${usd(s.value)}</big></div><p>${esc(s.words)}</p><p>${s.implied_margin==null?'No margin gives this price.':`Margin in the story: ${pc(s.target_margin)}. The price needs <strong>${pc(s.implied_margin)}</strong>.`}</p></div>`).join('')+(d.peers?`<div class="story"><div><b>Peer multiple</b><big>${usd(d.peers.low)} to ${usd(d.peers.high)}</big></div><p>${esc(d.peers.label)} EV/EBIT, two listings.</p></div>`:'');
+ $('stories').innerHTML=d.stories.map((s,i)=>`<div class="story"><div><b style="color:${col(i)}">${esc(s.name)}</b><big>${usd(s.value)}</big></div><p>${esc(s.words)}</p><p>${s.implied_margin==null?'No margin gives this price.':`Margin in the story: ${pc(s.target_margin)}. The price needs <strong>${pc(s.implied_margin)}</strong>.`}</p></div>`).join('')+(d.peers?`<div class="story"><div><b>Peer multiple</b><big>${usd(d.peers.low)}${d.peers.high-d.peers.low<.005?'':' to '+usd(d.peers.high)}</big></div><p>${esc(d.peers.label)} EV/EBIT${d.peer_note?', '+esc(d.peer_note):''}.</p></div>`:'');
  $('readto').textContent=`Filings after ${day(d.filings_read_to)} need reading. No value changes until a person approves.`;const U=d.log.filter(r=>r.cls.includes('?')).length;
- const W=new Set(d.waiting.map(x=>x.url));$('waiting').innerHTML=(W.size?`<p class="empty w">${W.size} new filing${W.size>1?'s':''} to read.</p>`:'<p class="empty">No new filing.</p>')+(U?`<p class="empty w">${U} change to decide: see the change log.</p>`:'');
+ const W=new Set(d.waiting.map(x=>x.url));$('waiting').innerHTML=(W.size?`<p class="empty w">${W.size} new filing${W.size>1?'s':''} to read.</p>`:'<p class="empty">No new filing.</p>')+(U?`<p class="empty w">${U} change${U>1?'s':''} to decide: see the change log.</p>`:'');
  $('filings').innerHTML=d.filings.slice(0,5).map(f=>`<li><a href="${esc(f.url)}">${esc(f.form)}, ${day(f.date)}</a>${W.has(f.url)?'<span class="tag wait">to read</span>':''}</li>`).join('');
+ showNews(d);
  $('lh').innerHTML=`<tr><th>Date</th><th>Class</th><th>Driver</th><th>Old to new</th><th>Source</th>${d.stories.map(s=>`<th class="n">${esc(s.name)}</th>`).join('')}<th class="n">Approved by</th></tr>`;
  const ch=a=>a&&a[0]!=null&&a[1]!=null?`${usd(a[0])} to ${usd(a[1])}`:'not changed';
- $('log').innerHTML=d.log.slice().reverse().map(r=>`<tr><td style="white-space:nowrap">${day(r.date)}</td><td><span class="tag ${r.cls.includes('?')?'wait':''}">${esc(r.cls)}</span></td><td>${esc(r.driver)}</td><td>${r.old?`${esc(r.old)} to ${esc(r.new)}`:esc(r.quote)}</td><td>${r.url?`<a href="${esc(r.url)}">${esc(r.document)}</a>`:esc(r.document)}</td><td class="n">${ch(r.s1)}</td><td class="n">${ch(r.s2)}</td><td class="n">${esc(r.approved)||'draft'}</td></tr>`).join('');
+ $('log').innerHTML=d.log.slice().reverse().map(r=>`<tr><td style="white-space:nowrap">${day(r.date)}</td><td><span class="tag ${r.cls.includes('?')?'wait':''}">${esc(r.cls)}</span></td><td>${esc(r.driver)}</td><td>${r.old?`${esc(r.old)} to ${esc(r.new)}`:esc(r.quote)}</td><td>${r.url?`<a href="${esc(r.url)}">${esc(r.document)}</a>`:esc(r.document)}</td>${d.stories.map((s,i)=>`<td class="n">${ch(r['s'+(i+1)])}</td>`).join('')}<td class="n">${esc(r.approved)||'draft'}</td></tr>`).join('');
  $('checked').textContent=`Last checked ${d.checked}.`+(d.errors.length?' Some sources did not answer; older data is shown.':'');
  const draw=()=>{priceChart(d);quarterChart(d)};draw();tryOut(d,()=>priceChart(d));let T;addEventListener('resize',()=>{clearTimeout(T);T=setTimeout(draw,150)});
  $('csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['date,close\n'+p.map(x=>x.join(',')).join('\n')],{type:'text/csv'}));a.download=d.ticker+'_prices.csv';a.click()}
